@@ -46,7 +46,7 @@ Instead of keeping the same information in separate places, your team can find i
 
 | Component | Version |
 |-----------|---------|
-| GLPI | 12.0.0 – 12.0.x |
+| GLPI | 12.0.x |
 | PHP | 8.3 or newer |
 
 ## Installation
