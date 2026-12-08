@@ -80,7 +80,7 @@ jobs:
           ! find locales -maxdepth 1 -type f \( -name 'en_*.po' -o -name 'en_*.mo' \) | grep .
 
   code-quality:
-    name: PHPCS and PHPStan (PHP 8.5)
+    name: PHPCS, PHPStan and TwigCS (GLPI 12 / PHP 8.5)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -99,18 +99,30 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: glpi-project/glpi
-          ref: 12.0.0
+          ref: 12.0/bugfixes
           path: .ci/glpi
           persist-credentials: false
 
       - name: Install GLPI 12 analysis dependencies
         run: composer install --working-dir=.ci/glpi --no-interaction --prefer-dist --no-progress --no-scripts
 
+      - name: Prepare Credentials Twig templates for GLPI tooling
+        run: |
+          mkdir -p .ci/glpi/plugins/credentials
+          cp -a templates .ci/glpi/plugins/credentials/
       - name: Show analyzer versions
         run: |
           phpcs --version
           .ci/glpi/vendor/bin/phpstan --version
 
+      - name: Twig lint using GLPI rules (zero-violation gate)
+        working-directory: .ci/glpi
+        run: |
+          vendor/bin/twigcs \
+            --ansi \
+            --no-interaction \
+            --ruleset='Glpi\Tools\GlpiTwigRuleset' \
+            plugins/credentials/templates
       - name: PHPCS (GLPI-compatible security and consistency rules)
         run: |
           set -o pipefail

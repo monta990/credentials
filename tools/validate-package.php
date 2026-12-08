@@ -60,6 +60,17 @@ if (!is_string($ci_workflow)
 if (!is_file($root . '/tools/run-cli-tests.sh') || !is_file($root . '/tests/php/cli_runtime_test.php')) {
     $errors[] = 'The CLI matrix runner and exact PHP runtime assertion test are required.';
 }
+if (!is_string($ci_workflow)
+    || !str_contains($ci_workflow, 'vendor/bin/twigcs')
+    || !str_contains($ci_workflow, 'Glpi\\Tools\\GlpiTwigRuleset')
+    || !str_contains($ci_workflow, 'Twig lint using GLPI rules (zero-violation gate)')
+    || !str_contains($ci_workflow, 'ref: 12.0/bugfixes')
+    || !is_file($root . '/.github/TESTING-STANDARD.md')
+    || !str_contains((string) file_get_contents($root . '/.github/TESTING-STANDARD.md'), 'Glpi\Tools\GlpiTwigRuleset')
+    || !str_contains((string) file_get_contents($root . '/.github/TESTING-STANDARD.md'), 'zero TwigCS violations')
+) {
+    $errors[] = 'GLPI TwigCS must be a blocking quality gate using the official GLPI ruleset and be documented in the universal testing standard.';
+}
 $version_source = file_get_contents($root . '/setup.php');
 $manifest_source = file_get_contents($root . '/credentials.xml');
 
