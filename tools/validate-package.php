@@ -80,8 +80,16 @@ if (!is_string($manifest_source)
     if (trim($manifest_version_match[1]) !== $version) {
         $errors[] = 'setup.php and credentials.xml versions differ.';
     }
-    if (trim($compatibility_match[1]) !== '~12.0.0') {
-        $errors[] = 'Manifest compatibility must be ~12.0.0 for the supported GLPI 12.0.x range.';
+    if (!preg_match("/PLUGIN_CREDENTIALS_MIN_GLPI', '([^']+)'/", $version_source, $minimum_glpi_match)) {
+        $errors[] = 'Cannot read minimum GLPI version from setup.php.';
+    } else {
+        $minimum_glpi_version = trim($minimum_glpi_match[1]);
+        if (version_compare($minimum_glpi_version, '12.0.4', '<')) {
+            $errors[] = 'Minimum GLPI version must be 12.0.4 or newer because csp_nonce() is unavailable before GLPI 12.0.4.';
+        }
+        if (trim($compatibility_match[1]) !== '~' . $minimum_glpi_version) {
+            $errors[] = 'Manifest compatibility must match the minimum GLPI version declared in setup.php.';
+        }
     }
     if (!preg_match('/^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$/', $version)) {
         $errors[] = 'Plugin version must follow semantic versioning (MAJOR.MINOR.PATCH with optional prerelease/build metadata).';

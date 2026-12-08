@@ -3,7 +3,7 @@
 ## Current state
 
 - Plugin version: 1.0.3
-- GLPI compatibility: 12.0.x (CSP available from GLPI 12.0.4)
+- GLPI compatibility: 12.0.4 or newer within the 12.0.x series (CSP and `csp_nonce()` are available from GLPI 12.0.4)
 - Minimum PHP: 8.3
 - Source language: English; translations: es_ES, es_MX and fr_FR
 - License: GPL-3.0-or-later
