@@ -11,6 +11,34 @@ declare(strict_types=1);
 $root = dirname(__DIR__);
 $errors = [];
 
+// GLPI CSP compatibility is opt-in and is declared only after every Twig script
+// element is rendered with the nonce generated for the current page.
+$setup_source = file_get_contents($root . '/setup.php');
+if (!is_string($setup_source) || !str_contains($setup_source, "'csp_compliant' => true")) {
+    $errors[] = 'The plugin must declare strict GLPI CSP compatibility.';
+}
+$twig_files = new RecursiveIteratorIterator(
+    new RecursiveDirectoryIterator($root . '/templates', FilesystemIterator::SKIP_DOTS)
+);
+foreach ($twig_files as $twig_file) {
+    if (!$twig_file->isFile() || $twig_file->getExtension() !== 'twig') {
+        continue;
+    }
+    $twig_source = file_get_contents($twig_file->getPathname());
+    if (!is_string($twig_source)) {
+        $errors[] = 'Unable to read Twig template for CSP validation: ' . $twig_file->getFilename();
+        continue;
+    }
+    if (preg_match_all('/<script\\b[^>]*>/i', $twig_source, $script_tags) !== false) {
+        foreach ($script_tags[0] as $script_tag) {
+            if (!str_contains($script_tag, 'csp_nonce()')) {
+                $errors[] = 'Twig script tag must use csp_nonce(): ' . substr($twig_file->getPathname(), strlen($root) + 1);
+            }
+        }
+    }
+}
+
+
 $ci_workflow = file_get_contents($root . '/.github/workflows/ci.yml');
 if (!is_string($ci_workflow)
     || !preg_match('~php-version:\s*\[([^]]+)\]~', $ci_workflow, $php_matrix_match)

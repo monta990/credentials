@@ -2,6 +2,14 @@
 
 All notable changes to Credentials are documented here.
 
+## 1.0.3 — 2026-12-08
+
+### Security and compatibility
+
+- Add the page CSP nonce to every script element rendered directly by Credentials Twig templates, including external scripts loaded by the details, form and linked-items views.
+- Declare strict GLPI CSP compatibility with `csp_compliant => true` after removing the nonce-less template scripts.
+- Extend package validation to reject Twig script tags without `csp_nonce()` and require the CSP compatibility declaration.
+
 ## 1.0.2 — 2026-11-20
 
 ### Security fixes

@@ -15,7 +15,7 @@ use GlpiPlugin\Credentials\CredentialITILTab;
 use GlpiPlugin\Credentials\CredentialTicketTab;
 use GlpiPlugin\Credentials\Profile;
 
-define('PLUGIN_CREDENTIALS_VERSION', '1.0.2');
+define('PLUGIN_CREDENTIALS_VERSION', '1.0.3');
 define('PLUGIN_CREDENTIALS_MIN_GLPI', '12.0.0');
 define('PLUGIN_CREDENTIALS_MAX_GLPI', '12.0.99');
 
@@ -87,6 +87,7 @@ function plugin_version_credentials(): array
         'version'      => PLUGIN_CREDENTIALS_VERSION,
         'author'       => 'Edwin Elias Alvarez',
         'license'      => 'GPL-3.0-or-later',
+        'csp_compliant' => true,
         'requirements' => [
             'glpi' => [
                 'min' => PLUGIN_CREDENTIALS_MIN_GLPI,
