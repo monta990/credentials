@@ -49,6 +49,17 @@ jobs:
           ref: ${{ steps.release.outputs.tag }}
           persist-credentials: false
 
+      - name: Verify release commit is contained in main
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git fetch origin main --no-tags
+          tagged_commit="$(git rev-list -n 1 "$TAG")"
+          if ! git merge-base --is-ancestor "$tagged_commit" origin/main; then
+            echo "Refusing to publish $TAG: its tagged commit is not contained in main." >&2
+            exit 1
+          fi
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
