@@ -47,10 +47,14 @@ TwigCS is a development-only tool supplied by the GLPI core checkout.
 ## Runtime acceptance
 
 Static checks do not replace browser/database tests on a staging installation.
-For GLPI 12.0.4+, verify installation and in-place upgrade, credential details,
-create/edit forms, linked-items modal, ticket/problem/change tabs, profile
-permissions, reveal/re-authentication, backup/import, lifecycle reminders,
-and browser-console CSP reports.
+Verify installation, in-place upgrade and the main credential workflows on
+GLPI 12.0.0, which remains the declared minimum. Separately verify CSP behavior
+on GLPI 12.0.4+ with CSP enabled and all other active plugins declaring
+compatibility: browse credential details, create/edit forms, linked-items
+modal and configuration pages with browser developer tools open, check for
+blocked scripts in the console, and inspect GLPI logs for CSP-related
+ deprecation warnings. Also verify ticket/problem/change tabs, profile
+permissions, reveal/re-authentication, backup/import and lifecycle reminders.
 
 ## Release publication
 

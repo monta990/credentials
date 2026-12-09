@@ -16,7 +16,7 @@ use GlpiPlugin\Credentials\CredentialTicketTab;
 use GlpiPlugin\Credentials\Profile;
 
 define('PLUGIN_CREDENTIALS_VERSION', '1.0.3');
-define('PLUGIN_CREDENTIALS_MIN_GLPI', '12.0.4');
+define('PLUGIN_CREDENTIALS_MIN_GLPI', '12.0.0');
 define('PLUGIN_CREDENTIALS_MAX_GLPI', '12.0.99');
 
 if (!defined('PLUGIN_CREDENTIALS_DIR')) {
