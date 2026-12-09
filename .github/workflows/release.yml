@@ -63,6 +63,7 @@ jobs:
             echo "Refusing to publish $TAG: its tagged commit is not contained in main." >&2
             exit 1
           fi
+
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
@@ -83,7 +84,7 @@ jobs:
           TAG: ${{ steps.release.outputs.tag }}
         run: |
           set -euo pipefail
-          version="$(sed -nE "s/.*PLUGIN_CREDENTIALS_VERSION', '([^']+)'.*/\\1/p" setup.php | head -n1)"
+          version="$(sed -nE "s/.*PLUGIN_CREDENTIALS_VERSION', '([^']+)'.*/\1/p" setup.php | head -n1)"
           if [[ -z "$version" ]]; then
             echo "Unable to read plugin version from setup.php without loading GLPI." >&2
             exit 1
@@ -108,70 +109,10 @@ jobs:
             runs="$(gh run list --repo "$REPOSITORY" --workflow ci.yml --commit "$tagged_commit" --event push --json headSha,status,conclusion --limit 20)"
             state="$(jq -r --arg sha "$tagged_commit" '
               [.[] | select(.headSha == $sha)] | first |
-              if . == null then empty else [.status, (.conclusion // "")] | @tsv end
+              if . == null then empty else "\(.status // "") \(.conclusion // "")" end
             ' <<< "$runs")"
             if [[ -n "$state" ]]; then
-              IFS=
-      - name: Compile translations
-        run: python tools/compile_locales.py
-
-      - name: Build and validate final installable ZIP and checksum
-        id: package
-        env:
-          VERSION: ${{ steps.release.outputs.tag }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          stage="$RUNNER_TEMP/credentials-package"
-          root="$stage/credentials"
-          mkdir -p "$root"
-          cp -a front locales public src templates "$root/"
-          cp credentials.xml setup.php hook.php logo.png LICENSE COPYRIGHT README.md CHANGELOG.md "$root/"
-          archive="$RUNNER_TEMP/credentials-$VERSION.zip"
-          checksum="$archive.sha256"
-          (cd "$stage" && zip -qr "$archive" credentials)
-          unzip -t "$archive"
-          unzip -Z1 "$archive" | grep -qx 'credentials/setup.php'
-          unzip -Z1 "$archive" | grep -qx 'credentials/credentials.xml'
-          if unzip -Z1 "$archive" | grep -Eq '^credentials/(tests|tools|scripts|[.]github|vendor)/'; then
-            echo "Development-only files leaked into the installation ZIP." >&2
-            exit 1
-          fi
-          sha256sum "$archive" > "$checksum"
-          (cd "$(dirname "$archive")" && sha256sum --check "$(basename "$checksum")")
-          echo "archive=$archive" >> "$GITHUB_OUTPUT"
-          echo "checksum=$checksum" >> "$GITHUB_OUTPUT"
-
-      - name: Create GitHub Release and attach ZIP plus SHA-256
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.release.outputs.tag }}
-          ARCHIVE: ${{ steps.package.outputs.archive }}
-          CHECKSUM: ${{ steps.package.outputs.checksum }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$ARCHIVE" "$CHECKSUM" --clobber
-          else
-            gh release create "$TAG" "$ARCHIVE" "$CHECKSUM" \
-              --title "Credentials $TAG" \
-              --generate-notes
-          fi
-
-      - name: Publish release summary
-        env:
-          TAG: ${{ steps.release.outputs.tag }}
-          CHECKSUM: ${{ steps.package.outputs.checksum }}
-          REPOSITORY: ${{ github.repository }}
-        run: |
-          {
-            echo "## Credentials $TAG published"
-            echo "- [Download credentials-$TAG.zip](https://github.com/$REPOSITORY/releases/download/$TAG/credentials-$TAG.zip)"
-            echo "- [Download credentials-$TAG.zip.sha256](https://github.com/$REPOSITORY/releases/download/$TAG/credentials-$TAG.zip.sha256)"
-            echo "- SHA-256: $(cut -d ' ' -f 1 "$CHECKSUM")"
-          } >> "$GITHUB_STEP_SUMMARY"
-\t' read -r run_status conclusion <<< "$state"
+              read -r run_status conclusion <<< "$state"
               if [[ "$run_status" == 'completed' ]]; then
                 if [[ "$conclusion" == 'success' ]]; then
                   echo "Tag CI completed successfully for $tagged_commit."
