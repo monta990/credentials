@@ -42,4 +42,4 @@ foreach ($checks as $label => $passed) {
         exit(1);
     }
 }
-echo '0.0.66 remediation contract checks: ' . count($checks) . " OK\n";
+echo 'Credentials remediation contract checks: ' . count($checks) . " OK\n";
