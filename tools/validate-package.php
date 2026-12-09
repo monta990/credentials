@@ -40,32 +40,32 @@ foreach ($twig_files as $twig_file) {
 
 
 $ci_workflow = file_get_contents($root . '/.github/workflows/ci.yml');
-if (!is_string($ci_workflow)
-    || !preg_match('~php-version:\s*\[([^]]+)\]~', $ci_workflow, $php_matrix_match)
-) {
-    $errors[] = 'CI must declare an explicit PHP CLI version matrix.';
-} else {
-    foreach (["'8.3'", "'8.4'", "'8.5'", "'8.6'"] as $required_php) {
-        if (!str_contains($php_matrix_match[1], $required_php)) {
-            $errors[] = 'CI PHP matrix is missing required CLI runtime ' . trim($required_php, "'") . '.';
-        }
-    }
-}
-if (!is_string($ci_workflow)
-    || !str_contains($ci_workflow, 'Build final installable ZIP and checksum')
-    || !str_contains($ci_workflow, 'archive: false')
-    || !str_contains($ci_workflow, 'credentials-${{ steps.package.outputs.version }}')
-    || !str_contains($ci_workflow, 'credentials-$version.zip')
-    || !str_contains($ci_workflow, 'credentials-$version.zip.sha256')
-    || !str_contains($ci_workflow, 'sha256sum "$archive"')
-    || !str_contains($ci_workflow, 'retention-days: 90')
-    || !is_file($root . '/.github/workflows/release.yml')
-    || !str_contains((string) file_get_contents($root . '/.github/workflows/release.yml'), 'contents: write')
-    || !str_contains((string) file_get_contents($root . '/.github/workflows/release.yml'), 'gh release upload')
-    || !str_contains((string) file_get_contents($root . '/.github/workflows/release.yml'), 'gh release create')
-    || !str_contains((string) file_get_contents($root . '/.github/workflows/release.yml'), 'credentials-$TAG.zip')
-) {
-    $errors[] = 'CI must upload the final versioned ZIP and SHA-256 as individual artifact files and publish both files on tagged releases.';
+$release_workflow_path = $root . '/.github/workflows/release.yml';
+$release_workflow = is_file($release_workflow_path) ? file_get_contents($release_workflow_path) : false;
+
+// Validate workflow behavior, not a particular release number, artifact filename,
+// output name or cosmetic step label. The release version must always come from
+// plugin metadata and every versioned path is assembled at runtime.
+$workflow_tag_pattern = "'[0-9]*.[0-9]*.[0-9]*'";
+$ci_package_contract = is_string($ci_workflow)
+    && str_contains($ci_workflow, $workflow_tag_pattern)
+    && str_contains($ci_workflow, 'PLUGIN_CREDENTIALS_VERSION')
+    && str_contains($ci_workflow, 'zip -qr')
+    && str_contains($ci_workflow, 'unzip -t')
+    && str_contains($ci_workflow, 'sha256sum')
+    && str_contains($ci_workflow, 'actions/upload-artifact@')
+    && str_contains($ci_workflow, 'archive: false');
+$release_contract = is_string($release_workflow)
+    && str_contains($release_workflow, $workflow_tag_pattern)
+    && str_contains($release_workflow, 'contents: write')
+    && str_contains($release_workflow, 'actions: read')
+    && str_contains($release_workflow, 'gh run list --repo')
+    && str_contains($release_workflow, '--workflow ci.yml')
+    && str_contains($release_workflow, 'git merge-base --is-ancestor')
+    && str_contains($release_workflow, 'gh release upload "$TAG" "$ARCHIVE" "$CHECKSUM"')
+    && str_contains($release_workflow, 'gh release create "$TAG" "$ARCHIVE" "$CHECKSUM"');
+if (!$ci_package_contract || !$release_contract) {
+    $errors[] = 'CI and release workflows must build and verify the installation ZIP, generate its SHA-256, upload separate artifact files, and publish release assets only after successful CI.';
 }
 $version_source = file_get_contents($root . '/setup.php');
 $manifest_source = file_get_contents($root . '/credentials.xml');

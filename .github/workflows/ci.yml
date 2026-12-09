@@ -3,7 +3,7 @@ name: Credentials CI
 on:
   push:
     tags:
-      - '[0-9]+.[0-9]+.[0-9]+'
+      - '[0-9]*.[0-9]*.[0-9]*'
   pull_request:
   workflow_dispatch:
 
@@ -33,7 +33,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: '22'
+          node-version: '24'
 
       - name: Set up Python
         uses: actions/setup-python@v6
