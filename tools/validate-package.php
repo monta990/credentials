@@ -61,9 +61,8 @@ $twig_quality_contract = is_string($ci_workflow)
 $testing_documentation_contract = is_file($root . '/TESTING.md')
     && is_file($root . '/.github/TESTING-STANDARD.md');
 $ci_push_contract = is_string($ci_workflow)
-    && preg_match('~branches:\\s*\\n\\s*-\\s*[\'"]\\*\\*[\'"]~', $ci_workflow) === 1;
+    && str_contains($ci_workflow, "branches:\\n      - '**'");
 $ci_package_contract = is_string($ci_workflow)
-    && str_contains($ci_workflow, $workflow_tag_pattern)
     && str_contains($ci_workflow, $workflow_tag_pattern)
     && $ci_push_contract
     && $twig_quality_contract
