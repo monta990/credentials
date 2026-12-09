@@ -121,6 +121,7 @@ jobs:
           vendor/bin/twigcs \
             --ansi \
             --no-interaction \
+            --severity info \
             --ruleset='Glpi\Tools\GlpiTwigRuleset' \
             plugins/credentials/templates
       - name: PHPCS (GLPI-compatible security and consistency rules)

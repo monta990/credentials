@@ -18,7 +18,7 @@
 ## Validation and deployment
 
 - Package validation checks the CSP declaration and verifies every Twig `<script>` tag uses `csp_nonce()`.
-- CI runs blocking TwigCS against every plugin template with GLPI's official `Glpi\Tools\GlpiTwigRuleset` from the `12.0/bugfixes` branch. This includes the GLPI CSP nonce rule; no legacy Twig baseline is allowed.
+- CI runs blocking TwigCS against every plugin template with GLPI's official `Glpi\Tools\GlpiTwigRuleset` from the `12.0/bugfixes` branch. This includes the GLPI CSP nonce rule; `--severity info` makes even informational findings fail CI, and no legacy Twig baseline is allowed.
 - CI checks PHP syntax/regressions, JavaScript syntax/tests, XML/package structure, translation catalogs, PHPCS, PHPStan, TwigCS and creates the installable ZIP artifact.
 - Install the generated `credentials-1.0.3.zip` on a GLPI 12.0.4+ staging instance with CSP enabled. Browse credential detail, create/edit form, linked-items modal and configuration pages; inspect browser console and GLPI logs for CSP violations/deprecation warnings.
 - Back up the GLPI database and matching `glpicrypt.key` before deployment. Upgrade in place; do not uninstall.
