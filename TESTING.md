@@ -53,7 +53,7 @@ on GLPI 12.0.4+ with CSP enabled and all other active plugins declaring
 compatibility: browse credential details, create/edit forms, linked-items
 modal and configuration pages with browser developer tools open, check for
 blocked scripts in the console, and inspect GLPI logs for CSP-related
- deprecation warnings. Also verify ticket/problem/change tabs, profile
+deprecation warnings. Also verify ticket/problem/change tabs, profile
 permissions, reveal/re-authentication, backup/import and lifecycle reminders.
 
 ## Release publication

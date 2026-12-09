@@ -6,10 +6,10 @@ All notable changes to Credentials are documented here.
 
 ### Security and compatibility
 
-- Add the page CSP nonce to every script element rendered directly by Credentials Twig templates, including external scripts loaded by the details, form and linked-items views.
+- Generate the external script tags for credential details, forms and linked-items views with GLPI's nonce-aware `Html::script()` helper.
 - Declare strict GLPI CSP compatibility with `csp_compliant => true` after removing the nonce-less template scripts.
 - Keep GLPI 12.0.0 as the minimum supported version. Generate the details and modal script tags with GLPI's `Html::script()` helper, which adds the page nonce automatically when CSP is available and enabled (GLPI 12.0.4+). This avoids calling the Twig `csp_nonce()` function on GLPI 12.0.0–12.0.3, where it is not available.
-- Extend package validation to reject Twig script tags without `csp_nonce()` and require the CSP compatibility declaration.
+- Extend package validation to require the nonce-aware `Html::script()` helper calls and trusted Twig output variables, alongside the CSP compatibility declaration.
 - Add a blocking TwigCS zero-violation gate using GLPI's official ruleset, including its CSP nonce rule; fail on all findings, including informational severity, using `--severity info`.
 - Generate the final versioned installation ZIP and SHA-256 as separate Actions artifact files and attach both automatically to tagged GitHub Releases.
 
