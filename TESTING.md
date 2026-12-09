@@ -5,7 +5,8 @@
 Every push and pull request runs the PHP 8.3–8.6 compatibility matrix, JavaScript
 syntax/regression checks, package and translation validation, PHPCS, PHPStan,
 and GLPI TwigCS. The package job depends on all validation jobs, including the
-Twig quality gate. Its artifact contains `credentials-<version>.zip` and
+Twig quality gate. Its artifact exposes `credentials-<version>.zip` and
+`credentials-<version>.zip.sha256` as separate files, without a nested ZIP. Its artifact contains `credentials-<version>.zip` and
 `credentials-<version>.zip.sha256` as separate files (no nested Actions ZIP).
 
 ## Twig quality
@@ -49,3 +50,7 @@ For GLPI 12.0.4+, verify installation and in-place upgrade, credential details,
 create/edit forms, linked-items modal, ticket/problem/change tabs, profile
 permissions, reveal/re-authentication, backup/import, lifecycle reminders,
 and browser-console CSP reports.
+
+## Release publication
+
+Pushing a numeric version tag such as `1.0.3` starts `.github/workflows/release.yml`. It verifies that the tag matches `PLUGIN_CREDENTIALS_VERSION`, revalidates the package, builds the final ZIP and SHA-256, and attaches both assets to the matching GitHub Release. The workflow can also be run manually with an existing tag. It never publishes a release from a pull-request event.
