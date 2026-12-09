@@ -23,7 +23,7 @@ if (!is_string($setup_source) || !str_contains($setup_source, "'csp_compliant' =
 $credential_controller_source = file_get_contents($root . '/src/Controller/CredentialController.php');
 $required_script_helpers = [
     "Html::script('plugins/credentials/js/credential-details.js'" => 1,
-    "Html::script('plugins/credentials/js/credential-frame.js'" => 2,
+    "Html::script('plugins/credentials/js/credential-frame.js'" => 3,
 ];
 foreach ($required_script_helpers as $helper_call => $expected_count) {
     if (!is_string($credential_controller_source)
