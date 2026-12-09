@@ -33,9 +33,10 @@ minimum, and owned frontend assets.
   booted.
 - **Twig:** lint every owned Twig template with GLPI's official TwigCS ruleset
   (`Glpi\Tools\GlpiTwigRuleset`). The gate is blocking and must report zero
-  violations for new or changed templates. The GLPI ruleset includes the CSP
-  nonce rule, so script tags without the required `csp_nonce()` nonce are
-  rejected. Any legacy baseline must be explicit, measured, visible,
+  violations at every severity, including informational findings. Use
+  `--severity info`; TwigCS tolerates informational findings by default unless
+  this threshold is specified. The GLPI ruleset includes the CSP nonce rule,
+  so script tags without the required `csp_nonce()` nonce are rejected. Any legacy baseline must be explicit, measured, visible,
   non-increasing and reduced in follow-up work. Templates with no baseline are
   blocking.
 - **JavaScript:** run node --check over first-party JavaScript. Exclude
@@ -67,7 +68,7 @@ minimum, and owned frontend assets.
   tests, lifecycle checks, release metadata, translations and package
   validation are blocking.
 - PHP prerelease failures are informational.
-- New or changed Twig templates must have zero TwigCS violations. No finding
+- All Twig templates must have zero TwigCS violations at every severity; the CI command must include `--severity info`. No finding
   may be introduced by adding a new file, changing a template or updating a
   legacy baseline.
 - Historical PHP/Twig style debt is recorded in

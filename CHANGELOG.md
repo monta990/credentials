@@ -10,7 +10,7 @@ All notable changes to Credentials are documented here.
 - Declare strict GLPI CSP compatibility with `csp_compliant => true` after removing the nonce-less template scripts.
 - Raise the minimum supported GLPI version to 12.0.4, where CSP and Twig's `csp_nonce()` function are available; align plugin metadata, Marketplace manifest and documentation.
 - Extend package validation to reject Twig script tags without `csp_nonce()` and require the CSP compatibility declaration.
-- Add a blocking TwigCS zero-violation gate using GLPI's official ruleset, including its CSP nonce rule; document the reusable GLPI plugin testing standard.
+- Add a blocking TwigCS zero-violation gate using GLPI's official ruleset, including its CSP nonce rule; fail on all findings, including informational severity, using `--severity info`.
 
 ## 1.0.2 — 2026-11-20
 
