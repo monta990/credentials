@@ -23,7 +23,7 @@ $linked_items_template_source = file_get_contents($root . '/templates/credential
 $checks = [
     'Minimum supported GLPI version remains 12.0.0' => str_contains($setup_source, "PLUGIN_CREDENTIALS_MIN_GLPI', '12.0.0'"),
     'Marketplace manifest retains GLPI 12.0.x compatibility' => str_contains($manifest_source, '<compatibility>~12.0.0</compatibility>'),
-    'Credential scripts use the nonce-aware GLPI Html::script helper' => substr_count($credential_controller_source, "Html::script('plugins/credentials/js/credential-details.js'") === 1 && substr_count($credential_controller_source, "Html::script('plugins/credentials/js/credential-frame.js'") === 2,
+    'Credential scripts use the nonce-aware GLPI Html::script helper' => substr_count($credential_controller_source, "Html::script('plugins/credentials/js/credential-details.js'") === 1 && substr_count($credential_controller_source, "Html::script('plugins/credentials/js/credential-frame.js'") === 3,
     'Credential Twig templates render helper-generated script tags without version-specific Twig CSP functions' => str_contains($details_template_source, '{{ detail_js_tag|raw }}') && str_contains($details_template_source, '{{ frame_js_tag|raw }}') && str_contains($form_template_source, '{{ form_frame_js_tag|raw }}') && str_contains($linked_items_template_source, '{{ frame_js_tag|raw }}') && !preg_match('/<script\\b/i', $details_template_source . $form_template_source . $linked_items_template_source) && !str_contains($details_template_source . $form_template_source . $linked_items_template_source, 'csp_nonce()'),
 
     'Backup export enforces per-entry link contract' => str_contains($backup, 'count($source_links) > self::MAX_LINKS_PER_ENTRY'),
