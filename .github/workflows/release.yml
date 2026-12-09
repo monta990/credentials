@@ -127,7 +127,6 @@ jobs:
       - name: Publish release summary
         env:
           TAG: ${{ steps.release.outputs.tag }}
-          ARCHIVE: ${{ steps.package.outputs.archive }}
           CHECKSUM: ${{ steps.package.outputs.checksum }}
           REPOSITORY: ${{ github.repository }}
         run: |
@@ -135,5 +134,5 @@ jobs:
             echo "## Credentials $TAG published"
             echo "- [Download credentials-$TAG.zip](https://github.com/$REPOSITORY/releases/download/$TAG/credentials-$TAG.zip)"
             echo "- [Download credentials-$TAG.zip.sha256](https://github.com/$REPOSITORY/releases/download/$TAG/credentials-$TAG.zip.sha256)"
-            echo "- SHA-256: \`$(cut -d ' ' -f 1 "$CHECKSUM")\`"
+            echo "- SHA-256: $(cut -d ' ' -f 1 "$CHECKSUM")"
           } >> "$GITHUB_STEP_SUMMARY"
