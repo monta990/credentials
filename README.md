@@ -6,7 +6,7 @@
   <strong>GLPI plugin — Keep your organization's access credentials organized and available where your team needs them</strong>
 </p>
 <p align="center">
-  <a href="https://github.com/glpi-project/glpi" target="_blank"><img src="https://img.shields.io/badge/GLPI-12.0.4%2B-blue" alt="GLPI compatibility"></a>
+  <a href="https://github.com/glpi-project/glpi" target="_blank"><img src="https://img.shields.io/badge/GLPI-12.0.0%2B-blue" alt="GLPI compatibility"></a>
   <a href="https://www.php.net/" target="_blank"><img src="https://img.shields.io/badge/PHP-8.3%2B-purple" alt="PHP requirement"></a>
   <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank"><img src="https://img.shields.io/badge/License-GPL%20v3%2B-green" alt="License"></a>
   <a href="https://github.com/monta990/credentials/releases" target="_blank"><img src="https://img.shields.io/github/downloads/monta990/credentials/total" alt="GitHub Downloads"></a>
@@ -46,7 +46,7 @@ Instead of keeping the same information in separate places, your team can find i
 
 | Component | Version |
 |-----------|---------|
-| GLPI | 12.0.4 or newer (12.0.x) |
+| GLPI | 12.0.x |
 | PHP | 8.3 or newer |
 
 ## Installation

@@ -6,7 +6,7 @@
   <strong>Plugin para GLPI — Mantén organizadas las credenciales de acceso de tu organización y disponibles donde tu equipo las necesita</strong>
 </p>
 <p align="center">
-  <a href="https://github.com/glpi-project/glpi" target="_blank"><img src="https://img.shields.io/badge/GLPI-12.0.4%2B-blue" alt="Compatibilidad con GLPI"></a>
+  <a href="https://github.com/glpi-project/glpi" target="_blank"><img src="https://img.shields.io/badge/GLPI-12.0.0%2B-blue" alt="Compatibilidad con GLPI"></a>
   <a href="https://www.php.net/" target="_blank"><img src="https://img.shields.io/badge/PHP-8.3%2B-purple" alt="Requisito de PHP"></a>
   <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank"><img src="https://img.shields.io/badge/Licencia-GPL%20v3%2B-green" alt="Licencia"></a>
   <a href="https://github.com/monta990/credentials/releases" target="_blank"><img src="https://img.shields.io/github/downloads/monta990/credentials/total" alt="Descargas de GitHub"></a>
@@ -41,7 +41,7 @@ En lugar de guardar la misma información en distintos lugares, el equipo puede 
 
 | Componente | Versión |
 |-----------|---------|
-| GLPI | 12.0.4 o superior (12.0.x) |
+| GLPI | 12.0.x |
 | PHP | 8.3 o superior |
 
 ## Instalación

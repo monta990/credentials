@@ -11,33 +11,50 @@ declare(strict_types=1);
 $root = dirname(__DIR__);
 $errors = [];
 
-// GLPI CSP compatibility is opt-in and is declared only after every Twig script
-// element is rendered with the nonce generated for the current page.
+// GLPI CSP compatibility is declared only after external scripts use the
+// core nonce-aware helper. Html::script() is available throughout GLPI 12.0.x;
+// it adds a nonce when CSP is enabled (GLPI 12.0.4+) and remains compatible
+// with earlier supported GLPI 12.0 releases.
 $setup_source = file_get_contents($root . '/setup.php');
 if (!is_string($setup_source) || !str_contains($setup_source, "'csp_compliant' => true")) {
     $errors[] = 'The plugin must declare strict GLPI CSP compatibility.';
 }
-$twig_files = new RecursiveIteratorIterator(
-    new RecursiveDirectoryIterator($root . '/templates', FilesystemIterator::SKIP_DOTS)
-);
-foreach ($twig_files as $twig_file) {
-    if (!$twig_file->isFile() || $twig_file->getExtension() !== 'twig') {
-        continue;
-    }
-    $twig_source = file_get_contents($twig_file->getPathname());
-    if (!is_string($twig_source)) {
-        $errors[] = 'Unable to read Twig template for CSP validation: ' . $twig_file->getFilename();
-        continue;
-    }
-    if (preg_match_all('/<script\\b[^>]*>/i', $twig_source, $script_tags) !== false) {
-        foreach ($script_tags[0] as $script_tag) {
-            if (!str_contains($script_tag, 'csp_nonce()')) {
-                $errors[] = 'Twig script tag must use csp_nonce(): ' . substr($twig_file->getPathname(), strlen($root) + 1);
-            }
-        }
+
+$credential_controller_source = file_get_contents($root . '/src/Controller/CredentialController.php');
+$required_script_helpers = [
+    "Html::script('plugins/credentials/js/credential-details.js'" => 1,
+    "Html::script('plugins/credentials/js/credential-frame.js'" => 2,
+];
+foreach ($required_script_helpers as $helper_call => $expected_count) {
+    if (!is_string($credential_controller_source)
+        || substr_count($credential_controller_source, $helper_call) !== $expected_count
+    ) {
+        $errors[] = 'Credential external scripts must be generated with the GLPI nonce-aware Html::script() helper.';
+        break;
     }
 }
 
+$twig_script_outputs = [
+    'credential/details.html.twig' => ['detail_js_tag|raw', 'frame_js_tag|raw'],
+    'credential/form.html.twig' => ['form_frame_js_tag|raw'],
+    'credential/linked_items.html.twig' => ['frame_js_tag|raw'],
+];
+foreach ($twig_script_outputs as $template_path => $required_outputs) {
+    $full_template_path = $root . '/templates/' . $template_path;
+    $twig_source = is_file($full_template_path) ? file_get_contents($full_template_path) : false;
+    if (!is_string($twig_source)) {
+        $errors[] = 'Missing credential script template: ' . $template_path;
+        continue;
+    }
+    foreach ($required_outputs as $required_output) {
+        if (!str_contains($twig_source, '{{ ' . $required_output . ' }}')) {
+            $errors[] = 'Credential template must render the trusted Html::script() output: ' . $template_path;
+        }
+    }
+    if (preg_match('/<script\\b/i', $twig_source) === 1 || str_contains($twig_source, 'csp_nonce()')) {
+        $errors[] = 'Credential Twig templates must not use literal script tags or the GLPI 12.0.4-only csp_nonce() function: ' . $template_path;
+    }
+}
 
 $ci_workflow = file_get_contents($root . '/.github/workflows/ci.yml');
 $release_workflow_path = $root . '/.github/workflows/release.yml';
@@ -115,11 +132,11 @@ if (!is_string($manifest_source)
         $errors[] = 'Cannot read minimum GLPI version from setup.php.';
     } else {
         $minimum_glpi_version = trim($minimum_glpi_match[1]);
-        if (version_compare($minimum_glpi_version, '12.0.4', '<')) {
-            $errors[] = 'Minimum GLPI version must be 12.0.4 or newer because csp_nonce() is unavailable before GLPI 12.0.4.';
+        if ($minimum_glpi_version !== '12.0.0') {
+            $errors[] = 'The minimum supported GLPI version must remain 12.0.0.';
         }
-        if (trim($compatibility_match[1]) !== '~' . $minimum_glpi_version) {
-            $errors[] = 'Manifest compatibility must match the minimum GLPI version declared in setup.php.';
+        if (trim($compatibility_match[1]) !== '~12.0.0') {
+            $errors[] = 'Manifest compatibility must remain ~12.0.0 for the supported GLPI 12.0.x series.';
         }
     }
     if (!preg_match('/^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$/', $version)) {
