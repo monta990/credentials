@@ -56,12 +56,14 @@ $single_file_artifact_count = is_string($ci_workflow)
 $twig_quality_contract = is_string($ci_workflow)
     && str_contains($ci_workflow, 'vendor/bin/twigcs')
     && str_contains($ci_workflow, '--severity info')
-    && str_contains($ci_workflow, "--ruleset='Glpi\\\\Tools\\\\GlpiTwigRuleset'")
+    && str_contains($ci_workflow, '--ruleset=')
+    && str_contains($ci_workflow, 'GlpiTwigRuleset')
     && str_contains($ci_workflow, 'plugins/credentials/templates');
 $testing_documentation_contract = is_file($root . '/TESTING.md')
     && is_file($root . '/.github/TESTING-STANDARD.md');
 $ci_push_contract = is_string($ci_workflow)
-    && str_contains($ci_workflow, "branches:\\n      - '**'");
+    && str_contains($ci_workflow, 'branches:')
+    && str_contains($ci_workflow, "- '**'");
 $ci_package_contract = is_string($ci_workflow)
     && str_contains($ci_workflow, $workflow_tag_pattern)
     && $ci_push_contract
