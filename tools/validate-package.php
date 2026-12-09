@@ -276,7 +276,7 @@ if (!is_string($item_tab_template) || !str_contains($item_tab_template, "__('Cre
     || !str_contains((string) $details_template, "__('Password is hidden until you request it.', 'credentials')")
     || !str_contains((string) $details_template, "__('No password is stored for this credential.', 'credentials')")
     || !str_contains((string) $details_template, 'has_password')
-    || !str_contains((string) $details_template, 'detail_js_url')
+    || !str_contains((string) $details_template, 'detail_js_tag|raw')
     || !str_contains((string) $details_template, 'linked_items_url')
     || str_contains((string) $details_template, 'linked_items_modal_markup')
 ) {
