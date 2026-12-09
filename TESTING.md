@@ -4,10 +4,11 @@
 
 Every push and pull request runs the PHP 8.3–8.6 compatibility matrix, JavaScript
 syntax/regression checks, package and translation validation, PHPCS, PHPStan,
-and GLPI TwigCS. The package job depends on all validation jobs, including the
-Twig quality gate. Its artifact exposes `credentials-<version>.zip` and
-`credentials-<version>.zip.sha256` as separate files, without a nested ZIP. Its artifact contains `credentials-<version>.zip` and
-`credentials-<version>.zip.sha256` as separate files (no nested Actions ZIP).
+and GLPI TwigCS. Branch pushes, tag pushes and pull requests trigger CI. The
+package job depends on all validation jobs, including the Twig quality gate.
+It uploads `credentials-<version>.zip` and
+`credentials-<version>.zip.sha256` as separate standalone artifacts, without
+a nested Actions ZIP.
 
 ## Twig quality
 

@@ -2,6 +2,8 @@ name: Credentials CI
 
 on:
   push:
+    branches:
+      - '**'
     tags:
       - '[0-9]*.[0-9]*.[0-9]*'
   pull_request:
@@ -188,7 +190,7 @@ jobs:
             echo "Development-only files leaked into the installation ZIP." >&2
             exit 1
           fi
-          sha256sum "$archive" > "$checksum"
+          (cd "$(dirname "$archive")" && sha256sum "$(basename "$archive")" > "$(basename "$checksum")")
           (cd "$(dirname "$archive")" && sha256sum --check "$(basename "$checksum")")
 
           echo "version=$version" >> "$GITHUB_OUTPUT"

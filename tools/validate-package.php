@@ -53,12 +53,25 @@ $upload_action_count = is_string($ci_workflow)
 $single_file_artifact_count = is_string($ci_workflow)
     ? substr_count($ci_workflow, 'archive: false')
     : 0;
+$twig_quality_contract = is_string($ci_workflow)
+    && str_contains($ci_workflow, 'vendor/bin/twigcs')
+    && str_contains($ci_workflow, '--severity info')
+    && str_contains($ci_workflow, "--ruleset='Glpi\\\\Tools\\\\GlpiTwigRuleset'")
+    && str_contains($ci_workflow, 'plugins/credentials/templates');
+$testing_documentation_contract = is_file($root . '/TESTING.md')
+    && is_file($root . '/.github/TESTING-STANDARD.md');
+$ci_push_contract = is_string($ci_workflow)
+    && preg_match('~branches:\\s*\\n\\s*-\\s*[\'"]\\*\\*[\'"]~', $ci_workflow) === 1;
 $ci_package_contract = is_string($ci_workflow)
     && str_contains($ci_workflow, $workflow_tag_pattern)
+    && str_contains($ci_workflow, $workflow_tag_pattern)
+    && $ci_push_contract
+    && $twig_quality_contract
+    && $testing_documentation_contract
     && str_contains($ci_workflow, 'PLUGIN_CREDENTIALS_VERSION')
     && str_contains($ci_workflow, 'zip -qr')
     && str_contains($ci_workflow, 'unzip -t')
-    && str_contains($ci_workflow, 'sha256sum')
+    && str_contains($ci_workflow, 'sha256sum "$(basename "$archive")"')
     && $upload_action_count >= 2
     && $single_file_artifact_count >= 2
     && str_contains($ci_workflow, 'archive_path')
@@ -70,6 +83,8 @@ $release_contract = is_string($release_workflow)
     && str_contains($release_workflow, 'gh run list --repo')
     && str_contains($release_workflow, '--workflow ci.yml')
     && str_contains($release_workflow, 'git merge-base --is-ancestor')
+    && str_contains($release_workflow, 'ref: refs/tags/${{ steps.release.outputs.tag }}')
+    && str_contains($release_workflow, 'sha256sum "$(basename "$archive")"')
     && str_contains($release_workflow, 'gh release upload "$TAG" "$ARCHIVE" "$CHECKSUM"')
     && str_contains($release_workflow, 'gh release create "$TAG" "$ARCHIVE" "$CHECKSUM"');
 if (!$ci_package_contract || !$release_contract) {
