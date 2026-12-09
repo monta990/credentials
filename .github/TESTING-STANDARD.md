@@ -21,11 +21,11 @@ minimum, and owned frontend assets.
 
 - **PHP syntax:** lint all first-party PHP files, including tests and CI helper
   scripts. Run deprecated-syntax reporting where GLPI tooling supports it.
-- **PHP style:** use PHP-CS-Fixer with GLPI's @PER-CS3x0 rules and the
-  additional rules in .github/php-cs-fixer-plugin.php. The changed-runtime
-  PHP gate is blocking and requires zero fixable changes. The whole-tree
-  formatter audit uses the measured per-plugin baseline in
-  .github/PHP-STYLE-BASELINE.md and blocks any increase.
+- **PHP style:** use the style checker and committed ruleset that actually exist
+  in each plugin repository. Credentials uses PHPCS 4 with
+  `phpcs.xml.dist`; its CI job is blocking. Do not document PHP-CS-Fixer,
+  formatter configuration or a style baseline unless the corresponding
+  configuration files and CI enforcement are present in that repository.
 - **PSR-4:** class-like files under src/ must match their case-sensitive
   directory namespace and filename. Validate resolution with Composer's
   ClassLoader using GLPI's namespace-to-src mapping. This is a loader-contract
@@ -67,9 +67,9 @@ minimum, and owned frontend assets.
 
 ## Blocking and baseline policy
 
-- Stable PHP syntax, changed-runtime PHP style, PSR-4 mapping, deterministic
-  tests, lifecycle checks, release metadata, translations and package
-  validation are blocking.
+- Stable PHP syntax, the repository-configured PHP style check, PSR-4 mapping,
+  deterministic tests, lifecycle checks, release metadata, translations and
+  package validation are blocking.
 - PHP prerelease failures are informational.
 - CI artifacts expose the versioned installation ZIP and its `.sha256` file
   directly, not a ZIP containing another ZIP. Release workflows attach these
@@ -77,9 +77,9 @@ minimum, and owned frontend assets.
 - All Twig templates must have zero TwigCS violations at every severity; the CI command must include `--severity info`. No finding
   may be introduced by adding a new file, changing a template or updating a
   legacy baseline.
-- Historical PHP/Twig style debt is recorded in
-  .github/PHP-STYLE-BASELINE.md, and CI fails if the recorded count increases.
-  When a baseline is reduced, lower the committed value in the same change.
+- A style baseline may be used only when its file exists and CI enforces it.
+  Its scope, metric and non-increasing gate must be documented accurately;
+  never refer contributors to a missing baseline or unenforced threshold.
 - Existing static-analysis debt may be diagnostic-only while being fixed, but
   it must be quantified, scoped to exact tools/runtime/GLPI branches and never
   described as clean.

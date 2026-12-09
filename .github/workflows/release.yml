@@ -48,7 +48,7 @@ jobs:
       - name: Check out tagged source
         uses: actions/checkout@v6
         with:
-          ref: ${{ steps.release.outputs.tag }}
+          ref: refs/tags/${{ steps.release.outputs.tag }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -153,7 +153,7 @@ jobs:
             echo "Development-only files leaked into the installation ZIP." >&2
             exit 1
           fi
-          sha256sum "$archive" > "$checksum"
+          (cd "$(dirname "$archive")" && sha256sum "$(basename "$archive")" > "$(basename "$checksum")")
           (cd "$(dirname "$archive")" && sha256sum --check "$(basename "$checksum")")
           echo "archive=$archive" >> "$GITHUB_OUTPUT"
           echo "checksum=$checksum" >> "$GITHUB_OUTPUT"
