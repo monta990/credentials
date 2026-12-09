@@ -29,7 +29,7 @@ if (!str_contains($template, 'action="{{ detail_url|e(\'html_attr\') }}"')
     || !str_contains((string) file_get_contents($root . '/public/css/credentials.css'), '-webkit-text-fill-color: var(--tblr-body-color')
     || !str_contains($template, 'data-loading-message')
     || !str_contains($controller, '\'_in_modal\' => $is_in_modal ? 1 : null')
-    || !str_contains($controller, "'/js/credential-details.js?v=' . PLUGIN_CREDENTIALS_VERSION")
+    || !str_contains($controller, "Html::script('plugins/credentials/js/credential-details.js', ['version' => PLUGIN_CREDENTIALS_VERSION], false)")
     || !str_contains($template, 'data-icon="ti-key"')
     || !str_contains($template, "__('No password is stored for this credential.', 'credentials')")
     || !str_contains($javascript, 'aria-busy')) {
