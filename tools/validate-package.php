@@ -59,6 +59,11 @@ if (!is_string($ci_workflow)
     || !str_contains($ci_workflow, 'credentials-$version.zip.sha256')
     || !str_contains($ci_workflow, 'sha256sum "$archive"')
     || !str_contains($ci_workflow, 'retention-days: 90')
+    || !is_file($root . '/.github/workflows/release.yml')
+    || !str_contains((string) file_get_contents($root . '/.github/workflows/release.yml'), 'contents: write')
+    || !str_contains((string) file_get_contents($root . '/.github/workflows/release.yml'), 'gh release upload')
+    || !str_contains((string) file_get_contents($root . '/.github/workflows/release.yml'), 'gh release create')
+    || !str_contains((string) file_get_contents($root . '/.github/workflows/release.yml'), 'credentials-$TAG.zip')
     || str_contains($ci_workflow, 'credentials-${{ steps.metadata.outputs.version }}-installable')
 ) {
     $errors[] = 'CI must upload the final versioned ZIP and SHA-256 as individual artifact files, without a nested ZIP container.';

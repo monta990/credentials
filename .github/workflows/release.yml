@@ -1,0 +1,139 @@
+name: Credentials Release
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing version tag to publish'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: credentials-release-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish Credentials ZIP and SHA-256
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve release tag
+        id: release
+        shell: bash
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == 'workflow_dispatch' ]]; then
+            tag="$INPUT_TAG"
+          else
+            tag="$REF_NAME"
+          fi
+          if [[ ! "$tag" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Release tag must be a numeric semantic version without a v prefix: $tag" >&2
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Check out tagged source
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ steps.release.outputs.tag }}
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: dom, mbstring, intl, openssl, sodium
+          coverage: none
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+
+      - name: Install ZIP tools
+        run: sudo apt-get update && sudo apt-get install -y zip unzip
+
+      - name: Verify tag matches plugin metadata
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          version="$(php -r 'define("GLPI_ROOT", getcwd()); require "setup.php"; echo PLUGIN_CREDENTIALS_VERSION;')"
+          if [[ "$version" != "$TAG" ]]; then
+            echo "Release tag $TAG does not match plugin version $version." >&2
+            exit 1
+          fi
+          php tools/validate-package.php
+          php -r '$xml = new DOMDocument(); if (!$xml->load("credentials.xml", LIBXML_NONET)) { exit(1); }'
+
+      - name: Compile translations
+        run: python tools/compile_locales.py
+
+      - name: Build and validate final installable ZIP and checksum
+        id: package
+        env:
+          VERSION: ${{ steps.release.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/credentials-package"
+          root="$stage/credentials"
+          mkdir -p "$root"
+          cp -a front locales public src templates "$root/"
+          cp credentials.xml setup.php hook.php logo.png LICENSE COPYRIGHT README.md CHANGELOG.md "$root/"
+          archive="$RUNNER_TEMP/credentials-$VERSION.zip"
+          checksum="$archive.sha256"
+          (cd "$stage" && zip -qr "$archive" credentials)
+          unzip -t "$archive"
+          unzip -Z1 "$archive" | grep -qx 'credentials/setup.php'
+          unzip -Z1 "$archive" | grep -qx 'credentials/credentials.xml'
+          if unzip -Z1 "$archive" | grep -Eq '^credentials/(tests|tools|scripts|[.]github|vendor)/'; then
+            echo "Development-only files leaked into the installation ZIP." >&2
+            exit 1
+          fi
+          sha256sum "$archive" > "$checksum"
+          (cd "$(dirname "$archive")" && sha256sum --check "$(basename "$checksum")")
+          echo "archive=$archive" >> "$GITHUB_OUTPUT"
+          echo "checksum=$checksum" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release and attach ZIP plus SHA-256
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+          ARCHIVE: ${{ steps.package.outputs.archive }}
+          CHECKSUM: ${{ steps.package.outputs.checksum }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ARCHIVE" "$CHECKSUM" --clobber
+          else
+            gh release create "$TAG" "$ARCHIVE" "$CHECKSUM" \
+              --title "Credentials $TAG" \
+              --generate-notes
+          fi
+
+      - name: Publish release summary
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+          ARCHIVE: ${{ steps.package.outputs.archive }}
+          CHECKSUM: ${{ steps.package.outputs.checksum }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          {
+            echo "## Credentials $TAG published"
+            echo "- [Download credentials-$TAG.zip](https://github.com/$REPOSITORY/releases/download/$TAG/credentials-$TAG.zip)"
+            echo "- [Download credentials-$TAG.zip.sha256](https://github.com/$REPOSITORY/releases/download/$TAG/credentials-$TAG.zip.sha256)"
+            echo "- SHA-256: \`$(cut -d ' ' -f 1 "$CHECKSUM")\`"
+          } >> "$GITHUB_STEP_SUMMARY"
