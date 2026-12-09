@@ -47,14 +47,22 @@ $release_workflow = is_file($release_workflow_path) ? file_get_contents($release
 // output name or cosmetic step label. The release version must always come from
 // plugin metadata and every versioned path is assembled at runtime.
 $workflow_tag_pattern = "'[0-9]*.[0-9]*.[0-9]*'";
+$upload_action_count = is_string($ci_workflow)
+    ? substr_count($ci_workflow, 'actions/upload-artifact@')
+    : 0;
+$single_file_artifact_count = is_string($ci_workflow)
+    ? substr_count($ci_workflow, 'archive: false')
+    : 0;
 $ci_package_contract = is_string($ci_workflow)
     && str_contains($ci_workflow, $workflow_tag_pattern)
     && str_contains($ci_workflow, 'PLUGIN_CREDENTIALS_VERSION')
     && str_contains($ci_workflow, 'zip -qr')
     && str_contains($ci_workflow, 'unzip -t')
     && str_contains($ci_workflow, 'sha256sum')
-    && str_contains($ci_workflow, 'actions/upload-artifact@')
-    && str_contains($ci_workflow, 'archive: false');
+    && $upload_action_count >= 2
+    && $single_file_artifact_count >= 2
+    && str_contains($ci_workflow, 'archive_path')
+    && str_contains($ci_workflow, 'checksum_path');
 $release_contract = is_string($release_workflow)
     && str_contains($release_workflow, $workflow_tag_pattern)
     && str_contains($release_workflow, 'contents: write')

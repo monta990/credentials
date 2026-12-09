@@ -195,13 +195,20 @@ jobs:
           echo "archive_path=$archive" >> "$GITHUB_OUTPUT"
           echo "checksum_path=$checksum" >> "$GITHUB_OUTPUT"
 
-      - name: Upload final installable ZIP and SHA-256 as individual files
+      - name: Upload final installable ZIP as a standalone artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: credentials-${{ steps.package.outputs.version }}
-          path: |
-            ${{ steps.package.outputs.archive_path }}
-            ${{ steps.package.outputs.checksum_path }}
+          name: credentials-${{ steps.package.outputs.version }}.zip
+          path: ${{ steps.package.outputs.archive_path }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload SHA-256 checksum as a standalone artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: credentials-${{ steps.package.outputs.version }}.zip.sha256
+          path: ${{ steps.package.outputs.checksum_path }}
           archive: false
           if-no-files-found: error
           retention-days: 90
@@ -218,5 +225,5 @@ jobs:
             echo "- ZIP: \`credentials-$VERSION.zip\`"
             echo "- SHA-256: \`credentials-$VERSION.zip.sha256\`"
             echo "- SHA-256 value: \`$(cut -d ' ' -f 1 "$CHECKSUM")\`"
-            echo "- The Actions artifact contains the two final files directly, with no nested ZIP."
+            echo "- The ZIP and checksum are two separate single-file artifacts; neither is wrapped in an extra ZIP."
           } >> "$GITHUB_STEP_SUMMARY"

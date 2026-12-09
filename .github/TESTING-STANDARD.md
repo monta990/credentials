@@ -57,8 +57,9 @@ minimum, and owned frontend assets.
   actual versioned installation ZIP from an explicit allow-list, verify
   archive integrity/layout, generate a matching `.zip.sha256` file, and prevent
   tests, tooling, caches or development files from entering the plugin package.
-  Upload the final ZIP and SHA-256 as separate artifact files (`archive: false`)
-  so users never need to extract an Actions wrapper to get the plugin ZIP.
+  Upload the final ZIP and SHA-256 through two separate single-file artifact
+  actions (`archive: false`, one file per action) so users never need to extract
+  an Actions wrapper to get either deliverable.
 - **Workflow security:** pin third-party actions to reviewed commit SHAs, keep
   permissions minimal, do not run untrusted PR code with secrets, and audit
   workflows with zizmor. Use existing CodeQL default setup rather than
