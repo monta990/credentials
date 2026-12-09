@@ -54,9 +54,11 @@ minimum, and owned frontend assets.
 - **Translations:** validate every PO catalog and placeholders; verify
   compiled MO files when the repository distributes them.
 - **Release/package:** validate version and compatibility metadata, build the
-  actual installation ZIP from an explicit allow-list, verify archive
-  integrity/layout, and prevent tests, tooling, caches or development files
-  from entering the plugin package.
+  actual versioned installation ZIP from an explicit allow-list, verify
+  archive integrity/layout, generate a matching `.zip.sha256` file, and prevent
+  tests, tooling, caches or development files from entering the plugin package.
+  Upload the final ZIP and SHA-256 as separate artifact files (`archive: false`)
+  so users never need to extract an Actions wrapper to get the plugin ZIP.
 - **Workflow security:** pin third-party actions to reviewed commit SHAs, keep
   permissions minimal, do not run untrusted PR code with secrets, and audit
   workflows with zizmor. Use existing CodeQL default setup rather than
@@ -68,6 +70,9 @@ minimum, and owned frontend assets.
   tests, lifecycle checks, release metadata, translations and package
   validation are blocking.
 - PHP prerelease failures are informational.
+- CI artifacts expose the versioned installation ZIP and its `.sha256` file
+  directly, not a ZIP containing another ZIP. Release workflows attach these
+  exact two files to the corresponding GitHub Release.
 - All Twig templates must have zero TwigCS violations at every severity; the CI command must include `--severity info`. No finding
   may be introduced by adding a new file, changing a template or updating a
   legacy baseline.

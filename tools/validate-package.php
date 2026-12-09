@@ -52,6 +52,19 @@ if (!is_string($ci_workflow)
     }
 }
 if (!is_string($ci_workflow)
+    || !str_contains($ci_workflow, 'Build final installable ZIP and checksum')
+    || !str_contains($ci_workflow, 'archive: false')
+    || !str_contains($ci_workflow, 'credentials-${{ steps.package.outputs.version }}')
+    || !str_contains($ci_workflow, 'credentials-$version.zip')
+    || !str_contains($ci_workflow, 'credentials-$version.zip.sha256')
+    || !str_contains($ci_workflow, 'sha256sum "$archive"')
+    || !str_contains($ci_workflow, 'retention-days: 90')
+    || str_contains($ci_workflow, 'credentials-${{ steps.metadata.outputs.version }}-installable')
+) {
+    $errors[] = 'CI must upload the final versioned ZIP and SHA-256 as individual artifact files, without a nested ZIP container.';
+}
+
+if (!is_string($ci_workflow)
     || !str_contains($ci_workflow, 'tools/run-cli-tests.sh')
     || str_contains($ci_workflow, 'continue-on-error: true')
 ) {

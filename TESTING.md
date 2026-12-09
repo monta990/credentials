@@ -5,7 +5,8 @@
 Every push and pull request runs the PHP 8.3–8.6 compatibility matrix, JavaScript
 syntax/regression checks, package and translation validation, PHPCS, PHPStan,
 and GLPI TwigCS. The package job depends on all validation jobs, including the
-Twig quality gate.
+Twig quality gate. Its artifact contains `credentials-<version>.zip` and
+`credentials-<version>.zip.sha256` as separate files (no nested Actions ZIP).
 
 ## Twig quality
 
@@ -33,6 +34,10 @@ vendor/bin/twigcs \
   --ruleset='Glpi\Tools\GlpiTwigRuleset' \
   plugins/credentials/templates
 ```
+
+The `Build final installable ZIP and checksum` job publishes both final files
+as a flat Actions artifact. Release publication attaches the same ZIP and
+checksum files to GitHub Releases.
 
 Do not add Composer manifests or vendor dependencies to the installable plugin.
 TwigCS is a development-only tool supplied by the GLPI core checkout.

@@ -133,42 +133,84 @@ jobs:
         run: .ci/glpi/vendor/bin/phpstan analyse --configuration=phpstan.neon.dist --error-format=table --no-progress --memory-limit=1G
 
   package:
-    name: Build installable test package
+    name: Build final installable ZIP and checksum
     needs: [static-validation, code-quality]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Check out source
         uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - name: Set up Python for translation packaging
         uses: actions/setup-python@v6
         with:
           python-version: '3.x'
 
-      - name: Compile gettext catalogs for the installable package
+      - name: Install ZIP tools
+        run: sudo apt-get update && sudo apt-get install -y zip unzip
+
+      - name: Compile gettext catalogs
         run: python tools/compile_locales.py
 
-      - name: Prepare plugin package
-        id: metadata
+      - name: Build final installation ZIP and SHA-256
+        id: package
+        shell: bash
         run: |
-          VERSION=$(sed -n "s/.*PLUGIN_CREDENTIALS_VERSION', '\\([^']*\\)'.*/\\1/p" setup.php)
-          if [ -z "$VERSION" ]; then
-            echo "Could not read plugin version from setup.php"
+          set -euo pipefail
+          version="$(php -r 'define("GLPI_ROOT", getcwd()); require "setup.php"; echo PLUGIN_CREDENTIALS_VERSION;')"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid plugin version in setup.php: $version" >&2
             exit 1
           fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          mkdir -p dist/credentials
-          cp -a front locales public src templates dist/credentials/
-          cp credentials.xml setup.php hook.php logo.png LICENSE COPYRIGHT README.md CHANGELOG.md dist/credentials/
-          (cd dist && zip -qr "../credentials-$VERSION.zip" credentials)
-          sha256sum "credentials-$VERSION.zip" > "credentials-$VERSION.zip.sha256"
 
-      - name: Upload installable test package
-        uses: actions/upload-artifact@v6
+          stage="$RUNNER_TEMP/credentials-package"
+          root="$stage/credentials"
+          mkdir -p "$root"
+          cp -a front locales public src templates "$root/"
+          cp credentials.xml setup.php hook.php logo.png LICENSE COPYRIGHT README.md CHANGELOG.md "$root/"
+
+          archive="$RUNNER_TEMP/credentials-$version.zip"
+          checksum="$archive.sha256"
+          (cd "$stage" && zip -qr "$archive" credentials)
+          unzip -t "$archive"
+          unzip -Z1 "$archive" | grep -qx 'credentials/setup.php'
+          unzip -Z1 "$archive" | grep -qx 'credentials/credentials.xml'
+          if unzip -Z1 "$archive" | grep -Eq '^credentials/(tests|tools|scripts|[.]github|vendor)/'; then
+            echo "Development-only files leaked into the installation ZIP." >&2
+            exit 1
+          fi
+          sha256sum "$archive" > "$checksum"
+          (cd "$(dirname "$archive")" && sha256sum --check "$(basename "$checksum")")
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "archive_path=$archive" >> "$GITHUB_OUTPUT"
+          echo "checksum_path=$checksum" >> "$GITHUB_OUTPUT"
+
+      - name: Upload final installable ZIP and SHA-256 as individual files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: credentials-${{ steps.metadata.outputs.version }}-installable
+          name: credentials-${{ steps.package.outputs.version }}
           path: |
-            credentials-${{ steps.metadata.outputs.version }}.zip
-            credentials-${{ steps.metadata.outputs.version }}.zip.sha256
+            ${{ steps.package.outputs.archive_path }}
+            ${{ steps.package.outputs.checksum_path }}
+          archive: false
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90
+
+      - name: Publish package details in workflow summary
+        shell: bash
+        env:
+          VERSION: ${{ steps.package.outputs.version }}
+          ARCHIVE: ${{ steps.package.outputs.archive_path }}
+          CHECKSUM: ${{ steps.package.outputs.checksum_path }}
+        run: |
+          {
+            echo "## Credentials $VERSION deliverables"
+            echo "- ZIP: \`credentials-$VERSION.zip\`"
+            echo "- SHA-256: \`credentials-$VERSION.zip.sha256\`"
+            echo "- SHA-256 value: \`$(cut -d ' ' -f 1 "$CHECKSUM")\`"
+            echo "- The Actions artifact contains the two final files directly, with no nested ZIP."
+          } >> "$GITHUB_STEP_SUMMARY"
